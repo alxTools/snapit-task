@@ -809,6 +809,48 @@ function New-SnapitScheduledTask {
 }
 
 # ----------------------------------------------------------------- job creation
+function Set-SnapitJobStatus {
+    # Written by SnapIt when a job is queued; the generated runner keeps it fresh
+    # (running / done / error). The DSH kanban plugin reads jobs/*/status.json.
+    param(
+        [string]$JobDir,
+        [string]$State,
+        [string]$ProfileName = '',
+        [int]$ProcessId = 0,
+        [string]$SessionId = '',
+        [int]$ExitCode = -1,
+        [string]$StartedAt = '',
+        [string]$FinishedAt = '',
+        [string]$Detail = ''
+    )
+    try {
+        $now = (Get-Date).ToString('o')
+        $pidValue = $null
+        if ($ProcessId -gt 0) { $pidValue = $ProcessId }
+        $exitValue = $null
+        if ($ExitCode -ge 0) { $exitValue = $ExitCode }
+        $startValue = $null
+        if ($StartedAt) { $startValue = $StartedAt }
+        $finishValue = $null
+        if ($FinishedAt) { $finishValue = $FinishedAt }
+        $payload = [ordered]@{
+            version    = 1
+            state      = $State
+            pid        = $pidValue
+            profile    = $ProfileName
+            sessionId  = $SessionId
+            exitCode   = $exitValue
+            startedAt  = $startValue
+            finishedAt = $finishValue
+            updatedAt  = $now
+        }
+        if ($Detail) { $payload['detail'] = $Detail }
+        ($payload | ConvertTo-Json -Depth 4) | Set-Content -LiteralPath (Join-Path $JobDir 'status.json') -Encoding UTF8
+    } catch {
+        Write-SnapitLog "status write failed: $($_.Exception.Message)"
+    }
+}
+
 function New-SnapitJob {
     param([string]$ImagePath)
     $snapHome = Get-SnapitHome
@@ -876,6 +918,7 @@ function Start-HermesExecutor {
     $hermes = Get-HermesExe
     if (-not $hermes) { Write-SnapitLog 'no hermes.exe'; return $false }
     $job = New-SnapitJob -ImagePath $ImagePath
+    Set-SnapitJobStatus -JobDir $job -State 'queued' -ProfileName $ProfileName
     $dispatch = Get-DispatchText -ImagePath $ImagePath -ImprovedPrompt $ImprovedPrompt -ProfileName $ProfileName
     $dispatchFile = Join-Path $job 'dispatch.txt'
     $dispatch | Set-Content -Path $dispatchFile -Encoding UTF8
@@ -905,6 +948,7 @@ function Start-HermesExecutor {
     $profQ = & $esc $ProfileName
     $hermQ = & $esc $hermes
     $dispQ = & $esc $dispatchFile
+    $statusQ = & $esc (Join-Path $job 'status.json')
 
     $runner = Join-Path $job 'run-agent.ps1'
     $runnerBody = @"
@@ -915,14 +959,38 @@ Write-Host '  capture : $imgQ' -ForegroundColor DarkGray
 Write-Host '  job     : $jobQ' -ForegroundColor DarkGray
 Write-Host '  (Ctrl+C or closing this window aborts the agent run)' -ForegroundColor DarkGray
 Write-Host ''
+`$statusFile = '$statusQ'
+`$startedAt = (Get-Date).ToString('o')
+`$sessionId = ''
+function Set-JobStatus {
+    param([string]`$State, [int]`$Code = -1)
+    `$now = (Get-Date).ToString('o')
+    `$codeValue = `$null
+    if (`$Code -ge 0) { `$codeValue = `$Code }
+    `$finishValue = `$null
+    if (`$State -eq 'done' -or `$State -eq 'error') { `$finishValue = `$now }
+    `$payload = [ordered]@{
+        version    = 1
+        state      = `$State
+        pid        = `$PID
+        profile    = '$profQ'
+        sessionId  = `$sessionId
+        exitCode   = `$codeValue
+        startedAt  = `$startedAt
+        finishedAt = `$finishValue
+        updatedAt  = `$now
+    }
+    try { (`$payload | ConvertTo-Json -Depth 4) | Set-Content -LiteralPath `$statusFile -Encoding UTF8 } catch { }
+}
+Set-JobStatus 'running'
 `$env:SNAPIT_JOB = '$jobQ'
 `$env:SNAPIT_IMG = '$imgQ'
-`$sessionId = ''
 & '$hermQ' -p '$profQ' chat -q (Get-Content -Raw '$dispQ') --image '$imgQ' $flags 2>&1 | ForEach-Object {
     `$line = [string]`$_
     `$resumeMatch = [regex]::Match(`$line, 'hermes\s+--resume\s+([A-Za-z0-9_-]+)')
     if (`$resumeMatch.Success) {
         `$sessionId = `$resumeMatch.Groups[1].Value
+        Set-JobStatus 'running'
         Write-Host '  Resume this session with:' -ForegroundColor DarkGray
         Write-Host ("  hermes -p '$profQ' chat --resume " + `$sessionId + " -q '<nuevo prompt>' $flags") -ForegroundColor Yellow
     } else {
@@ -930,6 +998,9 @@ Write-Host ''
     }
 }
 `$runExit = `$LASTEXITCODE
+`$runCode = 0
+if (`$null -ne `$runExit) { `$runCode = [int]`$runExit }
+if (`$runCode -eq 0) { Set-JobStatus 'done' -Code `$runCode } else { Set-JobStatus 'error' -Code `$runCode }
 Write-Host ''
 if ($autoResumeLiteral -and `$sessionId) {
     Write-Host ("  Agent run finished (exit " + `$runExit + '). Resuming interactively with --yolo...') -ForegroundColor Green
@@ -1001,6 +1072,7 @@ function Start-HermesTextExecutor {
     $hermes = Get-HermesExe
     if (-not $hermes -or -not $ImprovedPrompt.Trim()) { return $false }
     $job = New-SnapitJob -ImagePath ''
+    Set-SnapitJobStatus -JobDir $job -State 'queued' -ProfileName $ProfileName
     $dispatch = @"
 CAMARITA VOICE DISPATCH - Hermes agent task
 
@@ -1024,6 +1096,7 @@ $ImprovedPrompt
     $profQ = & $esc $ProfileName
     $dispQ = & $esc $dispatchFile
     $jobQ = & $esc $job
+    $statusQ = & $esc (Join-Path $job 'status.json')
     $flags = ''
     if ($Config -and (ConvertTo-SnapitBool (Get-SnapitValue -Item $Config -Name 'executorAutoApprove' -Default $true))) { $flags = '--yolo --accept-hooks' }
     $autoResumeLiteral = '$true'
@@ -1037,13 +1110,37 @@ Write-Host ''
 Write-Host '  Camarita -> Hermes agent: $profQ' -ForegroundColor Cyan
 Write-Host '  job: $jobQ' -ForegroundColor DarkGray
 Write-Host ''
-`$env:SNAPIT_JOB = '$jobQ'
+`$statusFile = '$statusQ'
+`$startedAt = (Get-Date).ToString('o')
 `$sessionId = ''
+function Set-JobStatus {
+    param([string]`$State, [int]`$Code = -1)
+    `$now = (Get-Date).ToString('o')
+    `$codeValue = `$null
+    if (`$Code -ge 0) { `$codeValue = `$Code }
+    `$finishValue = `$null
+    if (`$State -eq 'done' -or `$State -eq 'error') { `$finishValue = `$now }
+    `$payload = [ordered]@{
+        version    = 1
+        state      = `$State
+        pid        = `$PID
+        profile    = '$profQ'
+        sessionId  = `$sessionId
+        exitCode   = `$codeValue
+        startedAt  = `$startedAt
+        finishedAt = `$finishValue
+        updatedAt  = `$now
+    }
+    try { (`$payload | ConvertTo-Json -Depth 4) | Set-Content -LiteralPath `$statusFile -Encoding UTF8 } catch { }
+}
+Set-JobStatus 'running'
+`$env:SNAPIT_JOB = '$jobQ'
 & '$hermQ' -p '$profQ' chat -q (Get-Content -Raw '$dispQ') $flags 2>&1 | ForEach-Object {
     `$line = [string]`$_
     `$resumeMatch = [regex]::Match(`$line, 'hermes\s+--resume\s+([A-Za-z0-9_-]+)')
     if (`$resumeMatch.Success) {
         `$sessionId = `$resumeMatch.Groups[1].Value
+        Set-JobStatus 'running'
         Write-Host '  Resume this session with:' -ForegroundColor DarkGray
         Write-Host ("  hermes -p '$profQ' chat --resume " + `$sessionId + " -q '<nuevo prompt>' $flags") -ForegroundColor Yellow
     } else {
@@ -1051,6 +1148,9 @@ Write-Host ''
     }
 }
 `$runExit = `$LASTEXITCODE
+`$runCode = 0
+if (`$null -ne `$runExit) { `$runCode = [int]`$runExit }
+if (`$runCode -eq 0) { Set-JobStatus 'done' -Code `$runCode } else { Set-JobStatus 'error' -Code `$runCode }
 Write-Host ''
 if ($autoResumeLiteral -and `$sessionId) {
     Write-Host ("  Voice task finished (exit " + `$runExit + '). Resuming interactively with --yolo...') -ForegroundColor Green
@@ -1079,6 +1179,74 @@ if ($autoResumeLiteral -and `$sessionId) {
     }
     Write-SnapitLog "focus executor opened: $ProfileName job=$job wave=$waveLaunched"
     return $true
+}
+
+# ----------------------------------------------------------------- dsh (DeepSeek Harness) executor launch
+function Start-DshTextExecutor {
+    # Runs the request with the DeepSeek Harness CLI (profile "headless") from
+    # the kanban plugin. The heavy lifting is done by dsh-runner.mjs, which owns
+    # status.json and streams the answer to the job folder.
+    param(
+        [string]$ImprovedPrompt,
+        $Config
+    )
+    if (-not $ImprovedPrompt -or -not $ImprovedPrompt.Trim()) { return $null }
+    $node = (Get-Command node.exe -ErrorAction SilentlyContinue).Source
+    if (-not $node) {
+        $cand = Join-Path $env:LOCALAPPDATA 'Programs\DeepSeek Harness\resources\runtime\primary-runtime\dependencies\node\bin\node.exe'
+        if (Test-Path -LiteralPath $cand) { $node = $cand }
+    }
+    $helper = Join-Path (Split-Path $PSScriptRoot -Parent) 'plugins\snapit-kanban\lib\dsh-runner.mjs'
+    if (-not $node -or -not (Test-Path -LiteralPath $helper)) {
+        Write-SnapitLog "dsh executor prereqs missing (node=$node helper=$(Test-Path -LiteralPath $helper))"
+        return $null
+    }
+    $job = New-SnapitJob -ImagePath ''
+    Set-SnapitJobStatus -JobDir $job -State 'queued' -ProfileName 'dsh'
+    $dispatch = @"
+SNAPIT DSH DISPATCH - DeepSeek Harness task
+
+You are the active agent for the request below. Execute it with your tools; do not merely describe a plan. Verify the real outcome. Use Spanish by default. For destructive, financial, public, account-changing, or irreversible actions, request explicit confirmation before the side effect.
+
+-----BEGIN REQUEST-----
+$ImprovedPrompt
+-----END REQUEST-----
+"@
+    $dispatch | Set-Content -Path (Join-Path $job 'dispatch.txt') -Encoding UTF8
+    $esc = { param($s) return $s.Replace("'", "''") }
+    $nodeQ = & $esc $node
+    $helperQ = & $esc $helper
+    $jobQ = & $esc $job
+    $runner = Join-Path $job 'run-dsh-agent.ps1'
+    $runnerBody = @"
+`$ErrorActionPreference = 'Continue'
+Write-Host ''
+Write-Host '  SnapIt -> DeepSeek Harness (dsh)' -ForegroundColor Cyan
+Write-Host '  job: $jobQ' -ForegroundColor DarkGray
+Write-Host ''
+& '$nodeQ' '$helperQ' '$jobQ'
+Write-Host ''
+Write-Host '  DeepSeek Harness task finished. Close this window when you are done.' -ForegroundColor DarkGray
+"@
+    $runnerBody | Set-Content -Path $runner -Encoding UTF8
+    $workDir = $env:USERPROFILE
+    $waveLaunched = $false
+    $terminalHost = [string](Get-SnapitValue -Item $Config -Name 'terminalHost' -Default 'wave')
+    if ($terminalHost -eq 'wave') {
+        $wsh = Get-Command wsh -ErrorAction SilentlyContinue
+        if ($wsh) {
+            try {
+                $waveArgs = @('run', '-m', '--cwd', $workDir, '--', 'powershell.exe', '-NoExit', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $runner)
+                $waveResult = Invoke-ExternalProcess -FileName $wsh.Source -Arguments $waveArgs -WorkingDirectory $workDir -TimeoutSeconds 20
+                $waveLaunched = $waveResult.Ok
+            } catch {}
+        }
+    }
+    if (-not $waveLaunched) {
+        Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoExit', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $runner) -WorkingDirectory $workDir | Out-Null
+    }
+    Write-SnapitLog "dsh executor opened: job=$job wave=$waveLaunched"
+    return $job
 }
 
 # ----------------------------------------------------------------- web prefill (DeepSeek route)

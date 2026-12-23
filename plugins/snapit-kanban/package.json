@@ -1,0 +1,29 @@
+{
+  "name": "snapit-kanban",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Flujo kanban de las tareas de SnapIt: borradores, jobs en cola, en curso, terminados y con error.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "lib/**/*",
+    "scripts/**/*",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}

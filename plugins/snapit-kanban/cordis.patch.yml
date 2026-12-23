@@ -1,0 +1,6 @@
+- insert:
+    - id: snapit-kanban
+      name: snapit-kanban
+      config:
+        # Vacío = %USERPROFILE%\.snapit (se resuelve al leer el tablero).
+        snapitHome: ''
