@@ -288,6 +288,14 @@ SnapIt is built to **stay alive and not lose your work**:
   [docs/INSTALACION.md](docs/INSTALACION.md).
 - Emojis per profile are cosmetic — edit `profileEmojis` in `config.json`.
 
+## SnapIt Forge — arsenal de stars (DSH)
+
+El bundle [`plugins/snapit-forge`](plugins/snapit-forge/README.md) agrega **Arsenal SnapIt** a la barra lateral de DeepSeek Harness: radar de stars de GitHub, galería de herramientas con estética cyber-hacker, fork propio, commit, cola PENDING y despliegue explícito en VPL8.
+
+- Escanea con `gh` las stars de la cuenta autenticada (@alxTools) al arrancar y cada 300 s; estado e `install-list.json` viven en `~/.snapit/forge`.
+- **FORJAR** crea el fork, versiona `.snapit/` y hace push solo al fork; **PENDING** espera tu clic; **DESPLEGAR EN VPL8** clona el SHA exacto en `/opt/github-apps/<owner>--<repo>` y verifica el HEAD.
+- En este corte “instalado” significa código desplegado y verificado; no arranca dependencias ni servicios. El plan completo, límites y evidencia real están en [`plugins/snapit-forge/PLAN.md`](plugins/snapit-forge/PLAN.md).
+
 ## Voice bridge (optional)
 
 `Alt+Shift+A` can open a spoken call whose transcript is improved and then dispatched

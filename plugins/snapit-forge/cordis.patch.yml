@@ -1,0 +1,6 @@
+- insert:
+    - id: snapit-forge
+      name: snapit-forge
+      config:
+        # Vacío = %USERPROFILE%\.snapit\forge. Acepta ruta absoluta para aislar el estado.
+        forgeHome: ''

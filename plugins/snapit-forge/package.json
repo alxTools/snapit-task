@@ -1,0 +1,35 @@
+{
+  "name": "snapit-forge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SnapIt Forge: radar de stars de GitHub, curaduría en forks propios, cola pending y despliegue explícito y verificado de código en VPL8.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "lib/**/*",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "PLAN.md"
+  ],
+  "scripts": {
+    "test": "node test/run.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}
