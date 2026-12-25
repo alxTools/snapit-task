@@ -1,0 +1,10 @@
+{
+  "name": "snapit-arsenal-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SnapIt Arsenal Kasm workspace shell for the forked TwinDesk repo",
+  "main": "main.cjs",
+  "scripts": {
+    "test": "node test/arsenal.test.mjs"
+  }
+}

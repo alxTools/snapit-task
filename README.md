@@ -296,6 +296,12 @@ El bundle [`plugins/snapit-forge`](plugins/snapit-forge/README.md) agrega **Arse
 - **FORJAR** crea el fork, versiona `.snapit/` y hace push solo al fork; **PENDING** espera tu clic; **DESPLEGAR EN VPL8** clona el SHA exacto en `/opt/github-apps/<owner>--<repo>` y verifica el HEAD.
 - En este corte “instalado” significa código desplegado y verificado; no arranca dependencias ni servicios. El plan completo, límites y evidencia real están en [`plugins/snapit-forge/PLAN.md`](plugins/snapit-forge/PLAN.md).
 
+### Workspace operativo Kasm (VPL2)
+
+El primer adaptador de workspace está en [`deploy/kasm-arsenal`](deploy/kasm-arsenal/README.md): una imagen Kasm 1.19.0 propia con el fork firmado de TwinDesk, una galería SnapIt Arsenal y un perfil persistente. La sesión se abre en la VM dedicada `kasm-vpl2` de VPL2 (no modifica los repos de VPL8). El recorrido verificado, los límites y el build reproducible están documentados allí.
+
+[![SnapIt Arsenal dentro de una sesión Kasm real](deploy/kasm-arsenal/docs/kasm-arsenal-live.png)](deploy/kasm-arsenal/README.md)
+
 ## Voice bridge (optional)
 
 `Alt+Shift+A` can open a spoken call whose transcript is improved and then dispatched

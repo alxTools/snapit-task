@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=SnapIt Arsenal
+GenericName=Operator workspace
+Comment=SnapIt Arsenal — workspace persistente en Kasm VPL2
+Exec=/usr/local/bin/snapit-arsenal
+Icon=/opt/snapit/arsenal/brand/snapit-arsenal.svg
+Terminal=false
+Categories=Development;Network;Utility;
+StartupNotify=false
+Actions=TwinDesk;Terminal;
+
+[Desktop Action TwinDesk]
+Name=Abrir TwinDesk
+Exec=/usr/local/bin/snapit-open-twindesk
+
+[Desktop Action Terminal]
+Name=Abrir terminal del operador
+Exec=xfce4-terminal --working-directory=/opt/snapit/arsenal/forks/TwinDesk --title=SNAPIT_OPERADOR

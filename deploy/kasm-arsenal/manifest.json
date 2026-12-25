@@ -1,0 +1,31 @@
+{
+  "workspace": "SnapIt Arsenal",
+  "node": "KASM @ VPL2",
+  "edition": "WORKSPACE / 001",
+  "repo": {
+    "name": "TwinDesk",
+    "fork": "alxTools/TwinDesk",
+    "upstream": "InukaAsith/TwinDesk",
+    "version": "3.4.1",
+    "license": "GPL-3.0",
+    "runtime": "Linux · Electron 44",
+    "defaultBranch": "main",
+    "commit": "4798395dd29c244ddacc0d00c7a8ae5a43807d35",
+    "commitShort": "4798395",
+    "commitUrl": "https://github.com/alxTools/TwinDesk/commit/4798395dd29c244ddacc0d00c7a8ae5a43807d35",
+    "forkUrl": "https://github.com/alxTools/TwinDesk",
+    "path": "/opt/snapit/arsenal/forks/TwinDesk",
+    "forkCreatedAt": "2026-12-25",
+    "sourceOfTruth": "alxTools/TwinDesk fork"
+  },
+  "kasm": {
+    "version": "1.19.0",
+    "base": "ubuntu-noble-desktop",
+    "imageName": "snapit-arsenal:1.19.0",
+    "host": "192.168.20.42"
+  },
+  "persistence": {
+    "profiles": "/mnt/kasm-profiles/{username}",
+    "label": "PERFIL PERSISTENTE"
+  }
+}

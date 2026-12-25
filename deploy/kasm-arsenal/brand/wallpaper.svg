@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <radialGradient id="bg" cx="78%" cy="24%" r="90%"><stop offset="0" stop-color="#16251c"/><stop offset="0.40" stop-color="#09110e"/><stop offset="1" stop-color="#040807"/></radialGradient>
+    <radialGradient id="halo"><stop offset="0" stop-color="#c1ff4d" stop-opacity=".24"/><stop offset="1" stop-color="#c1ff4d" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#c1ff4d" stroke-opacity=".075" stroke-width="1"/></pattern>
+    <pattern id="micro" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#c1ff4d" fill-opacity=".09"/></pattern>
+    <linearGradient id="acid" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9ff82"/><stop offset="1" stop-color="#9bda34"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <rect width="1920" height="1080" fill="url(#grid)"/>
+  <rect width="1920" height="1080" fill="url(#micro)"/>
+  <circle cx="1450" cy="320" r="430" fill="url(#halo)"/>
+  <g transform="translate(1450 320)" fill="none" stroke="#c1ff4d" stroke-opacity=".22">
+    <circle r="390" stroke-width="1.5"/><circle r="320" stroke-dasharray="3 15"/><circle r="238"/><circle r="150" stroke-dasharray="1 8"/>
+    <path d="M-460 0H460M0-460V460" stroke-opacity=".1"/>
+  </g>
+  <path d="M-60 870 690 110H860L110 870Z" fill="#c1ff4d" fill-opacity=".06"/>
+  <g transform="translate(88 850)" fill="#c1ff4d">
+    <rect width="72" height="72" rx="8"/><path d="M46 15 24 43h13l-4 19 23-30H43Z" fill="#061009"/>
+    <text x="100" y="31" font-family="DejaVu Sans Mono,monospace" font-size="30" font-weight="700" letter-spacing="6">SNAPIT</text>
+    <text x="100" y="64" font-family="DejaVu Sans Mono,monospace" font-size="20" letter-spacing="10" fill="#8eaaa0">ARSENAL / NODE 001</text>
+  </g>
+  <g font-family="DejaVu Sans Mono,monospace" fill="#c1ff4d">
+    <text x="88" y="180" font-size="21" letter-spacing="5">// OPERATOR WORKSPACE</text>
+    <text x="82" y="332" font-size="146" font-weight="700" letter-spacing="-6">SNAPIT</text>
+    <text x="82" y="512" font-size="146" font-weight="700" letter-spacing="-6">ARSENAL</text>
+  </g>
+  <text x="90" y="590" font-family="DejaVu Sans Mono,monospace" font-size="27" fill="#9ab0a6" letter-spacing="2">CÓDIGO PROPIO. NODO PROPIO. CERO RUIDO.</text>
+  <rect x="88" y="680" width="400" height="55" fill="#101e10" stroke="#c1ff4d" stroke-opacity=".65"/>
+  <text x="112" y="717" font-family="DejaVu Sans Mono,monospace" font-size="21" letter-spacing="3" fill="#c1ff4d">FORK FIRMADO / KASM @ VPL2</text>
+</svg>

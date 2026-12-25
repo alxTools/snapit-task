@@ -1,0 +1,9 @@
+#!/bin/sh
+# SnapIt Arsenal — fullscreen operator board (auto-start inside Kasm).
+set -eu
+export DISPLAY=${DISPLAY:-:1}
+ELECTRON=/opt/snapit/arsenal/forks/TwinDesk/linux/node_modules/electron/dist/electron
+APP=/opt/snapit/arsenal
+if [ ! -x "$ELECTRON" ]; then echo "SnapIt: Electron runtime not found at $ELECTRON" >&2; exit 1; fi
+echo "[$(date -u +%FT%TZ)] boot SnapIt Arsenal shell" >> "$HOME/.snapit-arsenal.log"
+exec "$ELECTRON" --no-sandbox --disable-gpu --disable-dev-shm-usage "$APP" >> "$HOME/.snapit-arsenal.log" 2>&1
