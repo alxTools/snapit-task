@@ -75,6 +75,6 @@ La imagen final construida y probada es `snapit-arsenal:1.19.0`, ID `sha256:91b4
 
 - Este corte materializa un workspace real para **TwinDesk**, el fork ya desplegado por el Forge. La conversión automática de cualquier otro repo en su propio workspace Kasm aún requiere una receta de build por app; no se afirma que cualquier instalación arbitraria ya sea mágicamente compatible.
 - TwinDesk es una app Electron de escritorio. Se ejecuta dentro de la VM con Xvfb/KasmVNC; no se probó conectividad de escritorio remoto WiFi/pantalla ni se tocaron los drivers de GPU del host.
-- El host tenía un P4 con memoria casi llena. No se aplicaron patches de `vgpu_unlock`, drivers modificados ni bypass de licencias. Cualquier ruta vGPU para P4/P40 requiere ventana controlada y driver/licencia NVIDIA compatibles; queda como fase separada.
+- La evaluación de vGPU está documentada en [VGPU-EVALUATION.md](VGPU-EVALUATION.md): NVIDIA retiró P4/P40 en vGPU 17.0, la rama 16.x (única para Pascal) está EOL y PVE 9.3.1 no la soporta; el P4 además usa este driver para `whisper`. No se aplicaron patches ni drivers modificados, no se interrumpió la P4 y no se tocó el P40 de VPL8. Kasm sigue con renderizado software.
 - Los botones de enlace externo dependen de que el navegador predeterminado del escritorio Kasm esté instalado. Los botones Terminal y TwinDesk no dependen de eso.
 - La primera prueba corresponde a VPL2. Pasar el servicio a VPL8 es un despliegue adicional que solo debe hacerse tras verificar esta base; no se cambió VPL8 en este bloque.
